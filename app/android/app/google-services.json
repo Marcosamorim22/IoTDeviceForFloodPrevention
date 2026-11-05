@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "4928545349",
+    "project_id": "iotfloodprevention",
+    "storage_bucket": "iotfloodprevention.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:4928545349:android:764080fcede0b07d6c792c",
+        "android_client_info": {
+          "package_name": "br.ufpe.floodmonitor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYIYryqPsGBdQ9tA98puWh_DXXAT8ocTY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -216,14 +216,6 @@ export default function FloodStreetDashboard() {
           setPicoMax((prev) => (prev === null || cm > prev ? cm : prev));
           setHistory((prev) => [...prev, { time, cm: parseFloat(cm.toFixed(1)) }].slice(-MAX_HISTORY));
 
-          // NOVO: grava a leitura no Supabase, pra ficar disponível na próxima
-          // vez que a página abrir — mesmo sem ninguém conectado ao MQTT.
-          supabase
-            .from("leituras")
-            .insert({ nivel_agua: cm, velocidade: vel })
-            .then(({ error }) => {
-              if (error) console.error("Erro ao gravar leitura no Supabase:", error);
-            });
 
         } else if (topic === TOPIC_PREVISAO) {
           // NOVO: trata mensagens de previsão do LSTM
