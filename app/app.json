@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Monitor de Alagamento",
+    "slug": "flood-monitor",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "br.ufpe.floodmonitor",
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "POST_NOTIFICATIONS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      "@react-native-firebase/app",
+      [
+        "expo-location",
+        {
+          "isAndroidBackgroundLocationEnabled": true,
+          "locationAlwaysAndWhenInUsePermission": "O app usa sua localização, só no aparelho, para avisar quando você estiver perto de um sensor em risco de alagamento."
+        }
+      ],
+      "expo-notifications"
+    ],
+    "ios": {
+      "bundleIdentifier": "br.ufpe.floodmonitor"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "7d2f8850-321d-4b0d-b4ff-c1e39590f775"
+      }
+    }
+  }
+}
