@@ -269,7 +269,6 @@ mosquitto_pub -h SEU_BROKER -p 8883 --capath /etc/ssl/certs \
 
 ## Limitações conhecidas
 
-- O app e o dashboard ainda usam no código a faixa antiga, que mostra "Perigoso" acima de 30 cm e "Crítico" só acima de 60 cm. Falta ajustá-los para o limiar crítico de 30 cm.
 - O firmware publica apenas como o sensor `rua`. Para outros sensores, altere o tópico no código e cadastre o `id` na tabela `sensores`.
 - O dashboard web acompanha em tempo real somente o sensor `rua`, e o histórico inicial não filtra por sensor.
 - A LSTM é treinada com dados sintéticos e ainda não foi validada neste repositório com dados reais.
