@@ -16,7 +16,8 @@ As inundações recorrentes na cidade do Recife representam desafios críticos c
 
 ## Arquitetura
 
-<!-- Inserir aqui o diagrama de arquitetura -->
+![Diagrama de Arquitetura](Arquitetura.png)
+
 
 ## Estrutura do projeto
 
