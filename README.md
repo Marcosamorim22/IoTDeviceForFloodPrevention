@@ -275,9 +275,3 @@ mosquitto_pub -h SEU_BROKER -p 8883 --capath /etc/ssl/certs \
 - A LSTM é treinada com dados sintéticos e ainda não foi validada neste repositório com dados reais.
 - As notificações estão configuradas apenas para Android.
 - O firmware não valida o certificado TLS do broker (`setInsecure()`).
-
-## Segurança
-
-- Nunca envie ao GitHub arquivos `.env`, a chave secreta do Supabase ou o `firebase-service-account.json`.
-- Não deixe senhas de Wi-Fi e de MQTT escritas no código versionado.
-- No app e no dashboard, use somente a chave *publishable* do Supabase, com Row Level Security ativado.
