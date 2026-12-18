@@ -1,0 +1,108 @@
+diff --git a/app/src/screens/Sensores.js b/app/src/screens/Sensores.js
+index e4f59f4..d46d735 100644
+--- a/app/src/screens/Sensores.js
++++ b/app/src/screens/Sensores.js
+@@ -1,7 +1,8 @@
+ import React, { useEffect, useState, useCallback } from 'react';
+ import { View, Text, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+ import { supabase } from '../supabase';
+-import { getRisco, getTendencia, formatarData } from '../util';
++import { getRisco, getTendencia, formatarData,
++  idadeSegundos, formatarIdade, LIMITE_SEM_SINAL_S } from '../util';
+ import Sparkline from '../components/Sparkline';
+ import SensorChips from '../components/SensorChips';
+ 
+@@ -21,6 +22,13 @@ export default function Sensores({ sensores, selecionado, onSelecionar }) {
+   const { width } = useWindowDimensions();
+   const [leituras, setLeituras] = useState([]);
+   const [erro, setErro] = useState(null);
++  const [agora, setAgora] = useState(Date.now());
++
++  // Relógio próprio: a idade da leitura cresce mesmo sem dados novos ou sem internet
++  useEffect(() => {
++    const t = setInterval(() => setAgora(Date.now()), 1000);
++    return () => clearInterval(t);
++  }, []);
+ 
+   const carregar = useCallback(async () => {
+     if (!selecionado) return;
+@@ -49,8 +57,11 @@ export default function Sensores({ sensores, selecionado, onSelecionar }) {
+   const ultima = leituras[leituras.length - 1];
+   const nivel = ultima ? Number(ultima.nivel_agua) : null;
+   const vel = ultima && ultima.velocidade != null ? Number(ultima.velocidade) : null;
+-  const risco = getRisco(nivel);
+-  const tend = getTendencia(vel);
++  const idade = ultima ? idadeSegundos(ultima.created_at, agora) : null;
++  const semSinal = idade != null && idade > LIMITE_SEM_SINAL_S;
++  // Dado velho não recebe rótulo de risco nem tendência: tudo fica cinza
++  const risco = getRisco(semSinal ? null : nivel);
++  const tend = getTendencia(semSinal ? null : vel);
+   const pico = niveis.length ? Math.max(...niveis) : null;
+   const nomeSensor = sensores.find((x) => x.id === selecionado)?.nome;
+ 
+@@ -66,15 +77,17 @@ export default function Sensores({ sensores, selecionado, onSelecionar }) {
+         <>
+           <View style={[s.banner, { backgroundColor: risco.bg }]}>
+             <Text style={[s.bannerTxt, { color: risco.cor }]}>
+-              {nomeSensor}: {risco.label}
+-              {nivel != null ? ` — ${nivel.toFixed(1)} cm` : ''}
++              {nomeSensor}:{' '}
++              {semSinal
++                ? `Sem sinal há ${formatarIdade(idade)}. Dados desatualizados`
++                : `${risco.label}${nivel != null ? ` — ${nivel.toFixed(1)} cm` : ''}`}
+             </Text>
+           </View>
+ 
+           <View style={s.grade}>
+-            <Metrica rotulo="Nível atual" valor={nivel?.toFixed(1)} unidade="cm" cor={risco.cor} />
+-            <Metrica rotulo="Velocidade" valor={vel?.toFixed(1)} unidade="cm/min" cor={tend.cor} />
+-            <Metrica rotulo="Tendência" valor={vel != null ? tend.label : null} cor={tend.cor} />
++            <Metrica rotulo={semSinal ? 'Último nível' : 'Nível atual'} valor={nivel?.toFixed(1)} unidade="cm" cor={risco.cor} />
++            <Metrica rotulo="Velocidade" valor={semSinal ? null : vel?.toFixed(1)} unidade="cm/min" cor={tend.cor} />
++            <Metrica rotulo="Tendência" valor={!semSinal && vel != null ? tend.label : null} cor={tend.cor} />
+             <Metrica rotulo="Pico (últimas 60)" valor={pico?.toFixed(1)} unidade="cm" />
+           </View>
+ 
+@@ -86,7 +99,12 @@ export default function Sensores({ sensores, selecionado, onSelecionar }) {
+               <Sparkline valores={niveis} largura={width - 64} cor={risco.cor} />
+             )}
+           </View>
+-          {ultima && <Text style={s.rotulo}>Última leitura: {formatarData(ultima.created_at)}</Text>}
++          {ultima && (
++            <Text style={s.rotulo}>
++              Última leitura: {formatarData(ultima.created_at)}
++              {semSinal ? '' : ` (atualizado há ${formatarIdade(idade)})`}
++            </Text>
++          )}
+         </>
+       )}
+     </ScrollView>
+diff --git a/app/src/util.js b/app/src/util.js
+index 4d0ddc1..dc5492c 100644
+--- a/app/src/util.js
++++ b/app/src/util.js
+@@ -11,6 +11,24 @@ export function getRisco(cm) {
+   return { label: 'Crítico', cor: '#791F1F', bg: '#F7C1C1' };
+ }
+ 
++// Acima disso a última leitura é considerada velha. O firmware publica a cada
++// poucos segundos (deep sleep máximo de 15 s); se esse intervalo aumentar,
++// aumente este limite também.
++export const LIMITE_SEM_SINAL_S = 120;
++
++export function idadeSegundos(iso, agora = Date.now()) {
++  // Math.max: evita idade negativa se o relógio do celular estiver atrasado
++  return Math.max(0, Math.floor((agora - new Date(iso).getTime()) / 1000));
++}
++
++export function formatarIdade(s) {
++  if (s < 60) return `${s} s`;
++  if (s < 3600) return `${Math.floor(s / 60)} min`;
++  if (s < 86400) return `${Math.floor(s / 3600)} h`;
++  const dias = Math.floor(s / 86400);
++  return dias === 1 ? '1 dia' : `${dias} dias`;
++}
++
+ export function getTendencia(vel) {
+   if (vel == null) return { label: '—', cor: '#888780' };
+   if (vel > 1) return { label: 'Subindo ↑', cor: '#A32D2D' };

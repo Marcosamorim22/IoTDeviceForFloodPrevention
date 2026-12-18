@@ -9,10 +9,10 @@ import Relatar from './src/screens/Relatar';
 import Ajustes from './src/screens/Ajustes';
 
 const ABAS = [
-  { id: 'sensores', rotulo: '📊 Sensores' },
-  { id: 'alertas', rotulo: '🔔 Alertas' },
-  { id: 'relatar', rotulo: '✍️ Relatar' },
-  { id: 'ajustes', rotulo: '📍 Ajustes' },
+  { id: 'sensores', icone: '📊', rotulo: 'Sensores' },
+  { id: 'alertas', icone: '🔔', rotulo: 'Alertas' },
+  { id: 'relatar', icone: '✍️', rotulo: 'Relatar' },
+  { id: 'ajustes', icone: '📍', rotulo: 'Ajustes' },
 ];
 
 export default function App() {
@@ -63,23 +63,26 @@ export default function App() {
         </TouchableOpacity>
       )}
 
-      <View style={{ flex: 1 }}>
-        {aba === 'sensores' && (
-          <Sensores sensores={sensores} selecionado={selecionado} onSelecionar={setSelecionado} />
-        )}
-        {aba === 'alertas' && <Alertas sensores={sensores} refreshKey={refreshKey} />}
-        {aba === 'relatar' && (
-          <Relatar sensores={sensores} selecionado={selecionado} onSelecionar={setSelecionado} />
-        )}
-        {aba === 'ajustes' && <Ajustes sensores={sensores} />}
-      </View>
+      <View style={s.corpo}>
+        <View style={s.tabs}>
+          {ABAS.map((a) => (
+            <TouchableOpacity key={a.id} style={[s.tab, aba === a.id && s.tabSel]} onPress={() => setAba(a.id)}>
+              <Text style={s.tabIcone}>{a.icone}</Text>
+              <Text style={[s.tabTxt, aba === a.id && s.tabAtiva]}>{a.rotulo}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
 
-      <View style={s.tabs}>
-        {ABAS.map((a) => (
-          <TouchableOpacity key={a.id} style={s.tab} onPress={() => setAba(a.id)}>
-            <Text style={[s.tabTxt, aba === a.id && s.tabAtiva]}>{a.rotulo}</Text>
-          </TouchableOpacity>
-        ))}
+        <View style={{ flex: 1 }}>
+          {aba === 'sensores' && (
+            <Sensores sensores={sensores} selecionado={selecionado} onSelecionar={setSelecionado} />
+          )}
+          {aba === 'alertas' && <Alertas sensores={sensores} refreshKey={refreshKey} />}
+          {aba === 'relatar' && (
+            <Relatar sensores={sensores} selecionado={selecionado} onSelecionar={setSelecionado} />
+          )}
+          {aba === 'ajustes' && <Ajustes sensores={sensores} />}
+        </View>
       </View>
     </View>
   );
@@ -90,8 +93,11 @@ const s = StyleSheet.create({
   banner: { backgroundColor: '#A32D2D', padding: 12 },
   bannerTitulo: { color: '#fff', fontWeight: '700' },
   bannerTxt: { color: '#fff', marginTop: 2 },
-  tabs: { flexDirection: 'row', borderTopWidth: 0.5, borderColor: '#D3D1C7', paddingBottom: 12 },
-  tab: { flex: 1, paddingVertical: 12, alignItems: 'center' },
-  tabTxt: { fontSize: 12, color: '#888780' },
+  corpo: { flex: 1, flexDirection: 'row' },
+  tabs: { width: 76, borderRightWidth: 0.5, borderColor: '#D3D1C7', paddingTop: 8 },
+  tab: { paddingVertical: 14, alignItems: 'center', borderLeftWidth: 3, borderLeftColor: 'transparent' },
+  tabSel: { borderLeftColor: '#1a1a1a', backgroundColor: '#F4F3EF' },
+  tabIcone: { fontSize: 22 },
+  tabTxt: { fontSize: 11, marginTop: 2, color: '#888780' },
   tabAtiva: { color: '#1a1a1a', fontWeight: '700' },
 });

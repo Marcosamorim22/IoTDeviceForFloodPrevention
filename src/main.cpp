@@ -7,8 +7,8 @@
 // ==========================================
 // CONFIGURAÇÕES DE REDE E MQTT
 // ==========================================
-const char* nomeRede    = "CINGUESTS";
-const char* senhaRede   = "acessocin";
+const char* nomeRede    = "MVT-AnaLaura";
+const char* senhaRede   = "98012704AL";
 
 const char* servidorMqtt = "329132687fb349a09107e68a8fd32f5c.s1.eu.hivemq.cloud";
 const int   portaMqtt    = 8883;
@@ -21,6 +21,14 @@ const char* senhaMqtt    = "mama3CIN";
 const int pinoTrig = 18;   // atenção: pino de strapping no boot do ESP32
 const int pinoEcho = 5;
 const float ALTURA_TOTAL_CM = 200.0;
+
+// ==========================================
+// CONFIGURAÇÕES DA BATERIA
+// ==========================================
+const int   pinoBateria          = 34;
+const float TENSAO_BATERIA_CHEIA = 4.0;        // 100%
+const float TENSAO_BATERIA_VAZIA = 2.5;        // 0%
+const float FATOR_DIVISOR        = 4.0 / 3.0;  // tensão da bateria / tensão no pino
 
 // ==========================================
 // CONFIGURAÇÕES DE DEEP SLEEP / VELOCIDADE
@@ -133,10 +141,30 @@ float lerDistanciaMedianaCM() {
 }
 
 // ==========================================
+// LEITURA DA BATERIA (média de 20 amostras)
+// ==========================================
+float lerTensaoBateria() {
+  uint32_t somaMv = 0;
+  for (int i = 0; i < 20; i++) {
+    somaMv += analogReadMilliVolts(pinoBateria);  // já devolve em mV, calibrado
+    delay(2);
+  }
+  return (somaMv / 20.0) / 1000.0 * FATOR_DIVISOR;
+}
+
+int porcentagemBateria(float tensao) {
+  float p = (tensao - TENSAO_BATERIA_VAZIA) / (TENSAO_BATERIA_CHEIA - TENSAO_BATERIA_VAZIA) * 100.0;
+  return (int)(constrain(p, 0.0, 100.0) + 0.5);
+}
+
+// ==========================================
 // PUBLICAÇÃO
 // ==========================================
 void publicar(float nivel, float velocidade) {
-  String carga = "{\"nivel_agua\": " + String(nivel, 2) + ", \"velocidade\": " + String(velocidade, 2) + "}";
+  float tensaoBat = lerTensaoBateria();
+  int   bateria   = porcentagemBateria(tensaoBat);
+  String carga = "{\"nivel_agua\": " + String(nivel, 2) + ", \"velocidade\": " + String(velocidade, 2) +
+                 ", \"bateria\": " + String(bateria) + ", \"tensao_bateria\": " + String(tensaoBat, 2) + "}";
   if (clienteMqtt.publish("sensor/rua/medicao", carga.c_str())) {
     Serial.println("Enviado: " + carga);
   } else {

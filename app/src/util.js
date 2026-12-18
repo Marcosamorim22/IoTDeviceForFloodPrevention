@@ -11,6 +11,24 @@ export function getRisco(cm) {
   return { label: 'Crítico', cor: '#791F1F', bg: '#F7C1C1' };
 }
 
+// Acima disso a última leitura é considerada velha. O firmware publica a cada
+// poucos segundos (deep sleep máximo de 15 s); se esse intervalo aumentar,
+// aumente este limite também.
+export const LIMITE_SEM_SINAL_S = 120;
+
+export function idadeSegundos(iso, agora = Date.now()) {
+  // Math.max: evita idade negativa se o relógio do celular estiver atrasado
+  return Math.max(0, Math.floor((agora - new Date(iso).getTime()) / 1000));
+}
+
+export function formatarIdade(s) {
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h`;
+  const dias = Math.floor(s / 86400);
+  return dias === 1 ? '1 dia' : `${dias} dias`;
+}
+
 export function getTendencia(vel) {
   if (vel == null) return { label: '—', cor: '#888780' };
   if (vel > 1) return { label: 'Subindo ↑', cor: '#A32D2D' };
